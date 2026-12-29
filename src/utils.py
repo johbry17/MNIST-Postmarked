@@ -96,8 +96,14 @@ def save_history(history_dict: dict[str, list[float]], path: str | Path) -> Path
     """
     path = Path(path).resolve()
     path.parent.mkdir(parents=True, exist_ok=True)
+
+    serializable_history = {
+        key: [float(value) for value in values]
+        for key, values in history_dict.items()
+    }
+
     with path.open("w", encoding="utf-8") as f:
-        json.dump(history_dict, f, indent=2)
+        json.dump(serializable_history, f, indent=2)
     return path
 
 
