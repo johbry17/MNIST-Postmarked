@@ -1,0 +1,1 @@
+Sitemap: https://johbry17.github.io/MNIST-Postmarked/sitemap.xml

@@ -1,0 +1,65 @@
+[
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "MNIST: Postmarked",
+    "section": "",
+    "text": "The MNIST dataset is 70,000 small photographs of handwritten digits — 28 × 28 pixels, one channel, ten possible labels. It has been a machine learning benchmark since 1998, when Yann LeCun and colleagues used it to demonstrate the first practical convolutional neural network. The problem is well-understood. The state of the art is well-documented. And yet, working through it carefully still reveals things worth documenting.\nThe finding worth leading with: a three-block CNN with batch normalization and dropout, trained for 19 epochs on 54,000 images, correctly identifies 9,948 of 10,000 test digits — 99.48% accuracy, with per-class F1 scores that span a range of only half a percentage point from worst to best. The errors that remain are almost entirely cases a careful human might also hesitate on."
+  },
+  {
+    "objectID": "index.html#the-data",
+    "href": "index.html#the-data",
+    "title": "MNIST: Postmarked",
+    "section": "The data",
+    "text": "The data\nMNIST was assembled from two populations: Census Bureau employees (training images) and high school students (test images). That’s not an accident. Using different writer populations makes the test split a genuine out-of-distribution evaluation — not a reshuffled sample from the same hands. It’s one of the reasons MNIST has stayed credible as a benchmark for so long.\nEach image was preprocessed by NIST: size-normalized to fit within a 20 × 20 pixel bounding box and centered by center-of-mass in the 28 × 28 frame. The centering is imperfect — digit position varies by several pixels across samples — which is part of why spatial invariance matters.\nThe class distribution is near-uniform: no digit class deviates from the 10% expected proportion by more than about 0.8 percentage points. This matters because it means accuracy is a valid primary metric and standard categorical cross-entropy is the right loss function. No class weighting or resampling required.\n\n\n\n\nSample handwriting from each digit class. Within-class variation is immediately visible — different writers, different stroke styles, some digits slanted or drawn in ways that visually overlap with adjacent classes."
+  },
+  {
+    "objectID": "index.html#what-the-eda-predicted",
+    "href": "index.html#what-the-eda-predicted",
+    "title": "MNIST: Postmarked",
+    "section": "What the EDA predicted",
+    "text": "What the EDA predicted\nBefore training a single model, the exploratory data analysis identified four pairs of digits likely to dominate the confusion matrix. The prediction came from comparing average prototype images: pairs with structurally overlapping means should confuse a model that hasn’t yet learned to distinguish their fine-grained differences.\n\n\n\n\nAverage pixel intensity per digit class. The overlap between 3 and 8 (upper arc), and between 4 and 9 (closed upper loop), is visible in the prototypes. These shared structures motivated the prediction of systematic confusion.\n\n\n\nThe predicted confusable pairs were: 4 ↔︎ 9, 3 ↔︎ 8, 5 ↔︎ 6, and 1 ↔︎ 7. The confusion matrix after training would confirm part of this, contradict another part, and add a surprise."
+  },
+  {
+    "objectID": "index.html#architecture-and-approach",
+    "href": "index.html#architecture-and-approach",
+    "title": "MNIST: Postmarked",
+    "section": "Architecture and approach",
+    "text": "Architecture and approach\nThe modeling strategy was straightforward: establish a baseline with a dense network, then introduce convolutional layers and measure the difference.\nDense baseline: Three fully connected layers (512 → 256 → 128 units) with dropout (rate 0.3) and a 10-class softmax output. No spatial structure — every pixel treated as an independent feature. The baseline achieved 98.4% validation accuracy after 30 epochs. Competitive, but it has a fundamental problem: it must learn the same edge detector separately for every pixel position.\nRegularized CNN: Three convolutional blocks with progressively increasing filter depth (32 → 64 → 128), each followed by batch normalization, ReLU, max pooling, and dropout. A two-layer dense classification head (256 → 128 units, dropout 0.5) feeds the final softmax output. L2 regularization applied throughout.\nThe architecture choice was deliberate. Convolutional layers exploit two properties that dense layers lack: local connectivity (each filter sees only a small neighborhood) and weight sharing (the same filter applied at every position). These make CNNs inherently tolerant of small translations and dramatically more parameter-efficient for image data.\nTraining used Adam with an initial learning rate of 1e-3, EarlyStopping (patience=5) with restore_best_weights=True, and ReduceLROnPlateau (patience=3, factor=0.5) to let the optimizer refine convergence before stopping. The CNN converged in 19 epochs.\n\n\n\n\nTraining and validation curves for the CNN. The gap between training and validation accuracy remains narrow throughout, confirming that regularization was effective. The learning rate reductions are visible as brief dips before final convergence."
+  },
+  {
+    "objectID": "index.html#results",
+    "href": "index.html#results",
+    "title": "MNIST: Postmarked",
+    "section": "Results",
+    "text": "Results\n\n\n\n\nDirect comparison of dense baseline and regularized CNN on the held-out test set. The CNN’s improvement over the baseline reflects the value of spatial inductive bias — not just added capacity.\n\n\n\nThe CNN’s test performance:\n\n\n\nMetric\nScore\n\n\n\n\nTest accuracy\n99.48%\n\n\nMacro precision\n99.49%\n\n\nMacro recall\n99.47%\n\n\nMacro F1\n99.48%\n\n\nErrors in 10,000 test digits\n52\n\n\n\nThe per-class F1 scores are remarkably uniform — digit 4 scores highest (99.69%), digit 7 scores lowest (99.22%), a spread of less than half a point across all ten classes. This means the model’s errors aren’t concentrated in any single class; they’re distributed across the natural ambiguity of the dataset.\n\n\n\n\nPer-class F1 score for each digit. The range from worst (7) to best (4) is 0.47 percentage points — indicating that no single digit class is a systematic failure mode. All classes fall above 99.2%."
+  },
+  {
+    "objectID": "index.html#where-the-model-errs",
+    "href": "index.html#where-the-model-errs",
+    "title": "MNIST: Postmarked",
+    "section": "Where the model errs",
+    "text": "Where the model errs\n\n\n\n\nRow-normalized confusion matrix. Each cell shows the fraction of true-class samples predicted as each class. The diagonal is nearly pure white; off-diagonal errors are faint but structurally informative.\n\n\n\nWith 52 total errors across 10 classes, every off-diagonal cell is statistically small — most contain one or two samples. But the structure is worth examining.\nThe EDA prediction partially held. The 4 ↔︎ 9 confusion appeared (3 cases of true 4 predicted as 9), and 7 → 1 showed up with 3 errors. The surprise: 5 → 3 was the largest single off-diagonal cell (5 errors), not 5 → 6 as the prototype analysis predicted. The curved upper arc shared between 5 and 3 proved more confusing to the model than the loop structure separating 5 from 6. The second-largest was 9 → 7 (5 errors), reflecting genuine visual ambiguity in handwritten 9s written without a prominent loop.\nVisually inspecting the most confidently wrong predictions reveals the same pattern seen in every serious analysis of MNIST errors: these are cases where the handwriting itself is genuinely ambiguous. A careful human annotator would hesitate on most of them. The model isn’t making careless mistakes — it’s reaching the natural ceiling of what the training distribution can support."
+  },
+  {
+    "objectID": "index.html#what-the-network-learned",
+    "href": "index.html#what-the-network-learned",
+    "title": "MNIST: Postmarked",
+    "section": "What the network learned",
+    "text": "What the network learned\nVisualizing the activation maps from the first convolutional layer for a specific test image reveals what those 32 filters detect: edge orientations, stroke thicknesses, local contrast transitions. Each filter specializes in a different aspect of the input’s local structure.\n\n\n\n\nActivation maps from the first convolutional layer for a sample test image. Each of the 32 filters responds to a different low-level feature — different edge orientations, stroke widths, and contrast patterns. This is weight sharing in action.\n\n\n\nThis is the fundamental difference between convolutional and dense approaches made visible. Each of these 32 feature detectors was learned from data, generalizes to any position in the image, and combines with the subsequent layers’ detectors to build increasingly abstract representations."
+  },
+  {
+    "objectID": "index.html#limitations",
+    "href": "index.html#limitations",
+    "title": "MNIST: Postmarked",
+    "section": "Limitations",
+    "text": "Limitations\nMNIST is a controlled, clean benchmark. The images are centered, normalized, and drawn from a relatively constrained distribution of handwriting styles. A model trained on MNIST does not transfer directly to real-world OCR tasks, where digits appear in arbitrary orientations, mixed with other characters, at varying scales, against non-uniform backgrounds, in fonts and writing styles not represented in the training data.\nThe 99.48% accuracy reflects strong performance on this specific benchmark. It is not a claim about general digit recognition capability."
+  },
+  {
+    "objectID": "index.html#the-notebooks",
+    "href": "index.html#the-notebooks",
+    "title": "MNIST: Postmarked",
+    "section": "The notebooks",
+    "text": "The notebooks\nThe analysis lives in two notebooks, available as rendered HTML:\n\nExploratory Data Analysis — dataset structure, class balance, visual inspection, pixel statistics, within-class variance, confusable pair analysis, and preprocessing decisions\nModel Training & Evaluation — preprocessing pipeline, baseline model, CNN architecture design, training behavior, full evaluation suite, error analysis, and feature map visualization\n\nThe source code is available on GitHub.\n\nDataset: MNIST via tensorflow.keras.datasets.mnist. Originally assembled by Yann LeCun, Corinna Cortes, and Christopher Burges from NIST handwriting samples."
+  }
+]
