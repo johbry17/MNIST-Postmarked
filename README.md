@@ -1,11 +1,7 @@
 ﻿# MNIST — Postmarked
 ## Handwritten Digit Recognition with Convolutional Neural Networks
 
-![Python](https://img.shields.io/badge/Python-3.10%2B-blue?logo=python&logoColor=white)
-![TensorFlow](https://img.shields.io/badge/TensorFlow-2.x-orange?logo=tensorflow&logoColor=white)
-![Keras](https://img.shields.io/badge/Keras-Deep%20Learning-red?logo=keras&logoColor=white)
-![scikit-learn](https://img.shields.io/badge/scikit--learn-Evaluation-blueviolet?logo=scikitlearn&logoColor=white)
-![Status](https://img.shields.io/badge/Status-Complete-brightgreen)
+![Status](https://img.shields.io/badge/status-in_review-teal)
 
 A convolutional neural network trained on 70,000 handwritten digit images. The regularized CNN achieves **99.48% test accuracy** (macro F1: 99.48%) with per-class F1 scores that span a range of less than half a percentage point from worst to best — meaning no single digit is a systematic failure mode. 52 errors in 10,000 test images.
 

@@ -7,6 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Bryan C. Johns">
+<meta name="dcterms.date" content="2027-01-01">
 
 <title>MNIST: Postmarked</title>
 <style>
@@ -171,7 +172,7 @@ ul.task-list li input[type="checkbox"] {
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">January 2027</p>
+      <p class="date">January 1, 2027</p>
     </div>
   </div>
   
@@ -183,6 +184,16 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
+<div class="callout callout-style-simple callout-note no-icon">
+<div class="callout-body d-flex">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-body-container">
+<p><strong>Editor’s Note</strong> <span class="badge rounded-pill" style="background-color: #fef3c7; color: #92400e; border: 1px solid #f59e0b;">In Review</span> — This analysis is nearing completion and undergoing final copy and visual checks. Data and takeaways are subject to minor updates.</p>
+</div>
+</div>
+</div>
 <p>The MNIST dataset is 70,000 small photographs of handwritten digits — 28 × 28 pixels, one channel, ten possible labels. It has been a machine learning benchmark since 1998, when Yann LeCun and colleagues used it to demonstrate the first practical convolutional neural network. The problem is well-understood. The state of the art is well-documented. And yet, working through it carefully still reveals things worth documenting.</p>
 <p>The finding worth leading with: a three-block CNN with batch normalization and dropout, trained for 19 epochs on 54,000 images, correctly identifies <strong>9,948 of 10,000 test digits</strong> — 99.48% accuracy, with per-class F1 scores that span a range of only half a percentage point from worst to best. The errors that remain are almost entirely cases a careful human might also hesitate on.</p>
 <hr>
