@@ -7528,6 +7528,7 @@ a.anchor-link {
   --obs-border:   #dde1e7;
   --obs-steel:    #3a4a5e;
   --obs-link:     #1e52a0;
+  --obs-link-hover: #4a75b8;
 }
 
 /* ── Page base ────────────────────────────────────────────────────────────── */
@@ -7591,7 +7592,7 @@ a {
 }
 
 a:hover {
-  color: #3a6bbf;
+  color: var(--obs-link-hover);
 }
 
 hr {
@@ -7805,7 +7806,6 @@ pre code {
   margin-bottom: 1.5rem;
 }
 
-/* ── Back link header ─────────────────────────────────────────────────────── */
 /* ── Notebook site header ────────────────────────────────────────────────── */
 .nb-site-header {
   background: var(--obs-charcoal);
@@ -7873,11 +7873,16 @@ pre code {
   align-items: center;
   flex-wrap: wrap;
   gap: 0.5rem;
+  opacity: 0.65;
 }
 
 .nb-site-footer a {
   color: var(--obs-link);
   text-decoration: underline;
+}
+
+.nb-site-footer a:hover {
+  color: var(--obs-link-hover);
 }
 
 /* ── Responsive ───────────────────────────────────────────────────────────── */
