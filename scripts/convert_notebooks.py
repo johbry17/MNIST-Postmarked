@@ -1,51 +1,166 @@
+#!/usr/bin/env python3
 """
-convert_notebooks.py — Post-render script called by `quarto render`.
-
-Converts both project notebooks to standalone HTML using the Observatory
-theme template. Run automatically after Quarto renders the main report.
+convert_notebooks.py
+--------------------
+Convert MNIST notebooks to styled HTML for the project website.
+Injects the Observatory notebook theme and a minimal site header/footer.
 
 Usage (manual):
     python scripts/convert_notebooks.py
 """
 
-import subprocess
-import sys
 from pathlib import Path
+import sys
+
+import nbformat
+from nbconvert import HTMLExporter
 
 
-def convert(notebook: Path, output_dir: Path, template: Path) -> None:
-    result = subprocess.run(
-        [
-            sys.executable, "-m", "nbconvert",
-            "--to", "html",
-            "--template", str(template),
-            "--embed-images",
-            str(notebook),
-            "--output-dir", str(output_dir),
-            "--output", notebook.stem,
+ROOT = Path(__file__).resolve().parents[1]
+NOTEBOOK_DIR = ROOT / "notebooks"
+OUTPUT_DIR = ROOT / "docs"
+CSS_FILE = ROOT / "css" / "notebook-theme.css"
+FONT_AWESOME_LINK = '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">'
+
+SITE_TITLE = "MNIST — Postmarked"
+PUBLICATION_URL = "https://johbry17.github.io/MNIST-Postmarked/"
+GITHUB_URL = "https://github.com/johbry17/MNIST-Postmarked"
+
+NOTEBOOKS = [
+    {
+        "input": "01_eda.ipynb",
+        "output": "01_eda",
+        "label": "Exploratory Data Analysis",
+        "nav_links": [
+            ("Home", "index.html"),
+            ("Modeling Notebook →", "02_modeling.html"),
         ],
-        capture_output=True,
-        text=True,
+    },
+    {
+        "input": "02_modeling.ipynb",
+        "output": "02_modeling",
+        "label": "Modeling & Evaluation",
+        "nav_links": [
+            ("Home", "index.html"),
+            ("← EDA Notebook", "01_eda.html"),
+        ],
+    },
+]
+
+
+
+def build_header(site_title: str, nav_links: list[tuple[str, str]]) -> str:
+    left_link = next(
+        ((text, href) for text, href in nav_links if text == "Home"),
+        ("Home", "index.html"),
     )
-    if result.returncode == 0:
-        print(f"  OK  {notebook.name}  ->  {output_dir / notebook.stem}.html")
-    else:
-        print(f"  FAIL  {notebook.name}:", result.stderr.strip(), file=sys.stderr)
+
+    right_links = [
+        (text, href)
+        for text, href in nav_links
+        if text != "Home"
+    ]
+
+    links = "\n".join(
+        f'<a href="{href}">{text}</a>'
+        for text, href in right_links
+    )
+
+    return f"""
+<header class="nb-site-header">
+    <span class="nb-site-title">{site_title}</span>
+    <div class="nb-header-left">
+        <a href="{left_link[1]}">{left_link[0]}</a>
+    </div>
+
+    <nav class="nb-header-right" aria-label="Notebook navigation">
+        {links}
+        <a href="{GITHUB_URL}"
+        class="nb-github-link"
+        aria-label="GitHub repository"
+        title="GitHub repository">
+            <i class="fa-brands fa-github" aria-hidden="true"></i>
+        </a>
+    </nav>
+</header>
+"""
 
 
-def main() -> None:
-    root = Path(__file__).parent.parent
-    notebooks_dir = root / "notebooks"
-    output_dir = root / "docs"
-    template = root / "templates" / "observatory"
+def build_footer():
+    """Build the notebook page footer."""
+    return f"""
+<footer class="nb-site-footer">
+    <span>MNIST — Postmarked</span>
+    <span>© <span id="current-year"></span> Bryan C. Johns</span>
+    <span>
+        <a href="https://informedwanderer.com">Portfolio</a> &nbsp;·&nbsp;
+        <a href="https://github.com/johbry17/MNIST-Postmarked">GitHub</a>
+    </span>
+</footer>
 
-    output_dir.mkdir(parents=True, exist_ok=True)
+<script>
+    document.getElementById("current-year").textContent =
+        new Date().getFullYear();
+</script>
+"""
 
-    print("Converting notebooks to HTML...")
-    for nb in sorted(notebooks_dir.glob("*.ipynb")):
-        convert(nb, output_dir, template)
-    print("Done.")
+
+def convert_notebook(notebook_config, css_content):
+    """Convert one notebook and inject the shared site header, CSS, and footer."""
+    input_path = NOTEBOOK_DIR / notebook_config["input"]
+    output_path = OUTPUT_DIR / f'{notebook_config["output"]}.html'
+
+    if not input_path.exists():
+        raise FileNotFoundError(f"Notebook not found: {input_path}")
+
+    notebook = nbformat.read(input_path, as_version=4)
+
+    exporter = HTMLExporter()
+    exporter.template_name = "lab"
+    exporter.embed_images = True
+
+    html, _ = exporter.from_notebook_node(notebook)
+
+    css_injection = f"\n{FONT_AWESOME_LINK}\n<style>\n{css_content}\n</style>\n"
+    html = html.replace("</head>", f"{css_injection}</head>", 1)
+
+    body_start = html.find("<body")
+    if body_start >= 0:
+        body_close = html.find(">", body_start)
+        if body_close >= 0:
+            header = build_header(SITE_TITLE, notebook_config["nav_links"])
+            html = (
+                html[: body_close + 1]
+                + "\n"
+                + header
+                + "\n"
+                + html[body_close + 1 :]
+            )
+
+    html = html.replace(
+        "</body>",
+        f"\n{build_footer()}\n</body>",
+        1,
+    )
+
+    output_path.write_text(html, encoding="utf-8")
+    print(f"Created: {output_path.relative_to(ROOT)}")
+
+
+def main():
+    if not CSS_FILE.exists():
+        raise FileNotFoundError(f"Notebook CSS not found: {CSS_FILE}")
+
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    css_content = CSS_FILE.read_text(encoding="utf-8")
+
+    for notebook_config in NOTEBOOKS:
+        convert_notebook(notebook_config, css_content)
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except Exception as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        sys.exit(1)
