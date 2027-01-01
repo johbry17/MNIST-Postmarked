@@ -163,5 +163,5 @@ Third-party data subject to their respective licenses.
 
 ## Author
 
-Bryan C. Johns, January 2027  
+**Bryan Johns** · January 2027  
 [bryan.johns@informedwanderer.com](mailto:bryan.johns@informedwanderer.com) | [LinkedIn](https://www.linkedin.com/in/b-johns/) | [GitHub](https://github.com/johbry17) | [Portfolio](https://informedwanderer.com)
