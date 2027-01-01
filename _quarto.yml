@@ -9,10 +9,16 @@ project:
 
 website:
   title: "MNIST: Postmarked"
-  description: "Handwritten digit recognition with convolutional neural networks — 99.48% test accuracy on MNIST."
+  description: "A handwritten digit recognition study using MNIST to explore convolutional neural networks, model performance, classification errors, and learned image features."
   site-url: "https://johbry17.github.io/MNIST-Postmarked/"
-  # favicon: images/favicon.ico
-  open-graph: true
+  favicon: images/favicon.ico
+  open-graph:
+    image: "/images/mnist-open-graph-alt.png"
+    image-alt: "A handwritten numeral seven transitions from physical ink into a grayscale pixel grid, illustrating how machine learning translates human handwriting into recognizable numerical patterns."
+  twitter-card:
+    image: "/images/mnist-open-graph-alt.png"
+    image-alt: "A handwritten numeral seven transitions from physical ink into a grayscale pixel grid, illustrating how machine learning translates human handwriting into recognizable numerical patterns."
+    card-style: summary_large_image
   back-to-top-navigation: true
   navbar:
     left:
@@ -26,14 +32,14 @@ website:
       - icon: github
         href: https://github.com/johbry17/MNIST-Postmarked
   page-footer:
-    # left: "Data sources: "
+    left: "Data: [MNIST](https://www.tensorflow.org/api_docs/python/tf/keras/datasets/mnist) via TensorFlow/Keras"
     center: "© <span id='copyright-year'>2026</span> Bryan C. Johns"
     right:
-      - text: Portfolio
+      - text: "{{< fa laptop-code >}} Portfolio"
         href: https://informedwanderer.com
-      - text: LinkedIn
+      - text: "{{< fa brands linkedin >}} LinkedIn"
         href: https://www.linkedin.com/in/b-johns/
-      - text: GitHub
+      - text: "{{< fa brands github >}} GitHub"
         href: https://github.com/johbry17
 
 format:

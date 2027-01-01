@@ -3,11 +3,9 @@
 
 ![Status](https://img.shields.io/badge/status-in_review-teal)
 
+🔗 [Read the full report](https://johbry17.github.io/MNIST-Postmarked/)
+
 A convolutional neural network trained on 70,000 handwritten digit images. The regularized CNN achieves **99.48% test accuracy** (macro F1: 99.48%) with per-class F1 scores that span a range of less than half a percentage point from worst to best — meaning no single digit is a systematic failure mode. 52 errors in 10,000 test images.
-
-**[Published report](https://johbry17.github.io/MNIST-Postmarked/)** · [EDA notebook](https://johbry17.github.io/MNIST-Postmarked/01_eda.html) · [Modeling notebook](https://johbry17.github.io/MNIST-Postmarked/02_modeling.html)
-
-One of three projects in the [Machine Learning Trilogy](https://informedwanderer.com) portfolio.
 
 ---
 
@@ -19,6 +17,8 @@ One of three projects in the [Machine Learning Trilogy](https://informedwanderer
 - [Data](#data)
 - [Reproduce](#reproduce)
 - [Technologies](#technologies)
+- [License](#license)
+- [Author](#author)
 
 ---
 

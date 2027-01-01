@@ -3,6 +3,14 @@ title: "MNIST: Postmarked"
 subtitle: "What 70,000 handwritten digits can teach you about convolutional neural networks"
 author: "Bryan C. Johns"
 date: "January 2027"
+date-format: "MMMM YYYY"
+format:
+  html:
+    include-before-body:
+      text: |
+        <div style="text-align: center; margin-bottom: 1.5rem; border-radius: 8px; overflow: hidden;">
+          <img src="images/mnist_hero_alt.png" alt="A handwritten numeral seven transitions from physical ink into a grayscale pixel grid, illustrating how machine learning translates human handwriting into recognizable numerical patterns." style="max-width: 100%; height: auto;">
+        </div>
 ---
 
 ::: {.callout-note appearance="minimal" icon="false"}
